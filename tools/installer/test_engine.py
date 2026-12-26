@@ -1,5 +1,5 @@
 """Exercise the real installer and BootDisk state machines with virtual devices only."""
-from contextlib import contextmanager, nullcontext
+from contextlib import nullcontext
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,113 +13,230 @@ import bootdisk
 
 
 class SimulatedCamera(unittest.TestCase):
+    """Use the real engine, CLI, receipt writer and flow with an inert bridge."""
     def setUp(self):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
-        self.enterContext(patch.object(engine, 'DATA', Path(work.name)))
+        self.root = Path(work.name)
+        self.enterContext(patch.object(engine, 'DATA', self.root))
         self.device = "mock-R52-a"
         self.end_ok = True
         self.wrong_version = False
+        self.idle = True
+        self.failure = None
+        self.corrupt_neighbor = False
         self.mutations = []
         self.values = dict(main=0, s1=0)
         self.uploads = 0
         self.opens = 0
+        self.closes = 0
+        self.instances = []
+        self.calls = []
+        self.last_dir = None
         cam = self
 
-        class MockModule:
-            def __init__(self, dev, journal, payload):
-                self.payload = payload
-                self.upload_body = b'mock'
+        class NativeMock:
+            # A constructor accepting a payload would fail this integration test.
+            __slots__ = ("action", "receipt_dir", "read_count")
+            def __init__(self, action, receipt_dir):
+                cam.assertIn(action, ("status", "enable", "disable"))
+                self.action, self.receipt_dir = action, Path(receipt_dir)
+                self.read_count = 0
+                cam.instances.append(self)
+                cam.last_dir = self.receipt_dir
 
-            def data_out(self, code, data, params=()):
-                cam.assertTrue(self.allowed_packet(code, data, params))
-                if data == self.upload_body:
-                    cam.uploads += 1
+            def verify_identity(self, expected_device):
+                cam.calls.append("identity")
+                if expected_device != cam.device:
+                    raise RuntimeError("Camera changed since selection")
+                cam.opens += 1
+                return dict(device_id=cam.device, model="Canon EOS R5 Mark II",
+                            main_firmware="1.4.0" if cam.wrong_version else "1.3.2",
+                            s1_firmware="1.3.2", idle=cam.idle)
 
-            def event(self, name, args=(), **kwargs):
-                if name == "SetBootDisk":
-                    cam.mutations.append(args[0])
-                    cam.values = dict.fromkeys(('main','s1'), 0xffffffff if args[0] else 0)
-                if name == 'Peek32' or name=='ExecuteEventProcFactoryIPC' and args[0]=='Peek32':
-                    secondary = name != 'Peek32'
-                    table = dict(bootdisk.S1_CANARIES if secondary else bootdisk.CANARIES)
-                    if cam.wrong_version:
-                        return 1
-                    table[bootdisk.S1_FLAG if secondary else bootdisk.MAIN_FLAG] = cam.values['s1' if secondary else 'main']
-                    return table.get(args[-1],0)
-                return 0
+            def read_states(self):
+                self.read_count += 1
+                cam.calls.append("read")
+                result = dict(main=[11, cam.values["main"], 12, 13, 14, 15, 16, 17],
+                              s1=[21, cam.values["s1"], 22, 23, 24, 25, 26, 27])
+                if self.read_count == 2 and cam.corrupt_neighbor:
+                    result["s1"][2] ^= 1
+                return result
 
-            def no_data(self, code):
+            def prerequisite(self):
+                cam.calls.append("prerequisite")
+                return True
+
+            def stop_view(self):
+                cam.calls.append("stop_view")
+                return True
+
+            def change(self, cpu, enabled):
+                # The actual atomic receipt already exists before each call.
+                r = json.loads((self.receipt_dir / "receipt.json").read_bytes())
+                cam.assertEqual(r["stage"], "request_" + cpu)
+                cam.assertTrue(r["mutation_requested"])
+                cam.assertFalse(r["completed"])
+                cam.assertFalse(r["original_module_used"])
+                cam.calls.append("change_" + cpu)
+                cam.mutations.append((cpu, enabled))
+                cam.values[cpu] = 0xffffffff if enabled else 0
+                if cam.failure == "change_" + cpu:
+                    raise OSError("simulated uncertain " + cpu + " reply")
+                return True
+
+            def change_main(self, enabled):
+                return self.change("main", enabled)
+
+            def change_s1(self, enabled):
+                return self.change("s1", enabled)
+
+            def close(self):
+                cam.calls.append("close")
+                cam.closes += 1
                 if not cam.end_ok:
-                    raise OSError('fixture termination failure')
+                    raise OSError("fixture termination failure")
+                return True
 
-        @contextmanager
-        def opened(expected_id=None):
-            self.assertEqual(expected_id,self.device)
-            self.opens += 1
-            yield SimpleNamespace(call=lambda *a:None)
-
-        ole = SimpleNamespace(CoInitializeEx=lambda *a:None, CoUninitialize=lambda:None)
-        module = SimpleNamespace(ole=ole, ModuleCheck=MockModule, open_camera=opened,
-                                 encode=lambda name,params:(name,params))
-        self.enterContext(patch.dict(sys.modules, {
-            'wpd_factory':SimpleNamespace(device_ids=lambda:[self.device]),
-            'r5m2_module_check':module, 'r5m2_service_check':SimpleNamespace(Journal=lambda p:None)
-        }))
         self.identity = dict(device=self.device, model="Canon EOS R5 Mark II", version="1.3.2", compatible=True)
         self.current = dict(self.identity)
-        self.reader = self.enterContext(patch.object(engine,'read_version',return_value=self.current))
+        self.reader = self.enterContext(patch.object(engine, "read_version", return_value=self.current))
+        self.enterContext(patch.dict(sys.modules, {
+            "boot_native": SimpleNamespace(NativeBoot=NativeMock),
+            "device_version": SimpleNamespace(read_version=lambda: self.current),
+            # An accidental import of the old loader or a real USB provider fails.
+            "wpd_factory": None, "wpd_probe": None, "r5m2_module_check": None,
+            "r5m2_service_check": None,
+        }))
+        read_bytes = Path.read_bytes
+        def guarded_read(path):
+            if path.name.lower() == "k494.original.bin":
+                raise AssertionError("Unexpected original-module dependency")
+            return read_bytes(path)
+        self.enterContext(patch.object(Path, "read_bytes", guarded_read))
 
-    def request(self,action='status',**kw):
-        return engine.execute(dict(op='camera', action=action, identity=self.identity, idle=True, **kw))
+    def request(self, action="status", **kw):
+        job = dict(op="camera", action=action, identity=self.identity, idle=True)
+        job.update(kw)
+        return engine.execute(job)
+
+    def receipt(self):
+        return json.loads((self.last_dir / "receipt.json").read_bytes())
 
     def test_cycle_and_idempotence(self):
-        status=self.request()
+        status = self.request()
         self.assertFalse(status["enabled"])
-        self.assertEqual(self.uploads,0)
-        for action,expected,changed in (("enable",True,True),("enable",True,False),("disable",False,True)):
-            status=self.request(action,confirmed=True,device=status['device'])
-            self.assertEqual(status["enabled"],expected)
-            self.assertEqual(status["changed"],changed)
-            self.assertTrue(json.loads(Path(status['receipt']).read_bytes())['service_ended'])
-        self.assertEqual(self.mutations,[1,0])
-        self.assertEqual(self.uploads,2)
+        self.assertFalse(status["changed"])
+        self.assertEqual(self.uploads, 0)
+        for action, expected, changed in (("enable", True, True), ("enable", True, False), ("disable", False, True)):
+            status = self.request(action, confirmed=True, device=status["device"])
+            self.assertEqual(status["enabled"], expected)
+            self.assertEqual(status["changed"], changed)
+            receipt = self.receipt()
+            self.assertTrue(receipt["completed"] and receipt["service_ended"])
+            self.assertFalse(receipt["original_module_used"])
+            self.assertEqual(receipt["backend"], "native_boot_c1")
+            self.assertEqual(receipt["wpd_device_id"], self.device)
+            self.assertEqual(receipt["action"], action)
+        self.assertEqual(self.mutations, [("main", True), ("s1", True), ("main", False), ("s1", False)])
+        self.assertEqual(self.uploads, 0)
+        self.assertEqual((self.opens, self.closes), (4, 4))
+        self.assertTrue(all(not hasattr(i, "payload") and not hasattr(i, "upload_body") for i in self.instances))
+        self.assertIsNone(sys.modules["r5m2_module_check"])
+        self.assertIsNone(sys.modules["wpd_factory"])
 
     def test_swap_missing_confirmation_and_wrong_firmware(self):
-        old=self.request()['device']
+        old = self.request()["device"]
         with self.assertRaises(ValueError):
             self.request("enable", device=old)
-        self.device = 'mock-R52-b'
+        self.assertEqual(len(self.instances), 1)
+        self.device = "mock-R52-b"
         with self.assertRaises(RuntimeError):
             self.request("enable", device=old, confirmed=True)
-        self.assertEqual(self.opens,1)
+        self.assertEqual(self.opens, 1)
         self.device = old
-        self.wrong_version=True
+        self.wrong_version = True
         with self.assertRaises(RuntimeError):
-            self.request("enable",device=self.device,confirmed=True)
+            self.request("enable", device=self.device, confirmed=True)
+        self.assertFalse(self.mutations)
         self.assertFalse(self.uploads)
+        self.assertEqual(self.receipt()["errors"][0]["stage"], "verify_identity")
 
     def test_usb_rechecked_before_boot_session(self):
-        status=self.request()
+        status = self.request()
         self.reader.assert_called_once_with(expected=self.device)
         self.current.update(compatible=False, version="1.4.0")
         with self.assertRaises(ValueError):
             self.request("enable", device=status["device"], confirmed=True)
-        self.assertEqual(self.opens,1)
-        self.assertEqual(self.reader.call_count,2)
+        self.assertEqual(self.opens, 1)
+        self.assertEqual(self.reader.call_count, 2)
+        self.assertEqual(len(self.instances), 1)
         self.assertFalse(self.uploads)
         self.assertFalse(self.mutations)
 
     def test_inconsistent_or_missing_termination(self):
-        self.values["main"]=0xffffffff
+        self.values["main"] = 0xffffffff
         with self.assertRaises(RuntimeError):
-            self.request("disable",device=self.device,confirmed=True)
+            self.request("disable", device=self.device, confirmed=True)
         self.assertFalse(self.mutations)
-        self.values["main"]=0
-        self.end_ok=False
+        self.values["main"] = 0
+        self.end_ok = False
         with self.assertRaises(RuntimeError):
-            self.request("enable",device=self.device,confirmed=True)
-        self.assertEqual(self.mutations,[1])  # Never retry an uncertain result.
+            self.request("enable", device=self.device, confirmed=True)
+        self.assertEqual(self.mutations, [("main", True), ("s1", True)])
+        receipt = self.receipt()
+        self.assertFalse(receipt["completed"] or receipt["service_ended"])
+        self.assertEqual(receipt["errors"][-1]["stage"], "close")
+        self.assertEqual(self.closes, 2)
+        self.assertEqual(self.uploads, 0)
+
+    def test_one_side_failure_stops_without_retry_or_rollback(self):
+        self.failure = "change_main"
+        with self.assertRaises(RuntimeError):
+            self.request("enable", device=self.device, confirmed=True)
+        receipt = self.receipt()
+        self.assertEqual(self.mutations, [("main", True)])
+        self.assertEqual(self.values, dict(main=0xffffffff, s1=0))
+        self.assertEqual(receipt["attempted_changes"], ["main"])
+        self.assertEqual(receipt["acknowledged_changes"], [])
+        self.assertIsNone(receipt["after"])
+        self.assertTrue(receipt["state_uncertain"] and receipt["partial_change_possible"])
+        self.assertFalse(receipt["completed"])
+        self.assertTrue(receipt["service_ended"])
+        self.assertEqual(self.calls[-2:], ["change_main", "close"])
+
+    def test_s1_failure_remains_uncertain_even_if_flags_have_changed(self):
+        self.failure = "change_s1"
+        with self.assertRaises(RuntimeError):
+            self.request("enable", device=self.device, confirmed=True)
+        r = self.receipt()
+        self.assertEqual(self.mutations, [("main", True), ("s1", True)])
+        self.assertEqual(self.values, dict(main=0xffffffff, s1=0xffffffff))
+        self.assertEqual(r["acknowledged_changes"], ["main"])
+        self.assertTrue(r["state_uncertain"] and r["partial_change_possible"])
+        self.assertFalse(r["completed"])
+        self.assertIsNone(r["after"])
+        self.assertEqual(self.calls[-2:], ["change_s1", "close"])
+
+    def test_neighbor_change_is_not_success(self):
+        self.corrupt_neighbor = True
+        with self.assertRaises(RuntimeError):
+            self.request("enable", device=self.device, confirmed=True)
+        r = self.receipt()
+        self.assertFalse(r["completed"])
+        self.assertTrue(r["service_ended"] and r["state_uncertain"])
+        self.assertEqual(r["errors"][0]["stage"], "read_after")
+
+    def test_idle_recheck_applies_to_status_and_idempotent_change(self):
+        self.idle = False
+        for action in ("status", "disable"):
+            with self.subTest(action=action), self.assertRaises(RuntimeError):
+                self.request(action, device=self.device, confirmed=True)
+        self.assertEqual(self.opens, 2)
+        self.assertFalse(self.mutations)
+        self.assertNotIn("prerequisite", self.calls)
+        self.assertNotIn("stop_view", self.calls)
+        self.assertNotIn("read", self.calls)
 
 
 class CardIsolation(unittest.TestCase):
@@ -135,7 +252,7 @@ class CardIsolation(unittest.TestCase):
         self.enterContext(patch.object(engine, "CAMERA", self.root / "missing-camera-tools"))
         self.enterContext(patch.dict(sys.modules, {
             name: None for name in ("bootdisk", "device_version", "wpd_factory", "wpd_probe",
-                                    "r5m2_module_check", "r5m2_service_check")
+                                    "r5m2_module_check", "r5m2_service_check", "boot_native", "boot_flow")
         }))
         for name in ("require_compatible", "read_version", "camera"):
             self.enterContext(patch.object(engine, name, side_effect=AssertionError(name)))

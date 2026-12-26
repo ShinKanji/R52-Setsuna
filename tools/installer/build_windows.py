@@ -18,7 +18,7 @@ BACKEND = (
     "tools/installer/engine.py", "tools/installer/device_version.py",
     "tools/installer/card.py", "tools/installer/card_files.py",
     "tools/card_boot.py", "tools/windows_volume.py", "tools/camera/bootdisk.py",
-    "tools/camera/usb/K494.original.bin", "tools/camera/usb/r5m2_module_check.py",
+    "tools/camera/boot_flow.py", "tools/camera/boot_native.py",
     "tools/camera/usb/r5m2_service_check.py", "tools/camera/usb/wpd_probe.py",
     "tools/camera/usb/wpd_factory.py", "release/V7.4.1.json",
 )

@@ -43,6 +43,14 @@ foreach ($name in $uiFiles.Keys) {
 $runtime = $assembly.GetManifestResourceStream('runtime')
 $zip = [IO.Compression.ZipArchive]::new($runtime, [IO.Compression.ZipArchiveMode]::Read)
 try {
+    if ($zip.Entries | Where-Object { $_.FullName -match '(?i)K494|r5m2_module_check' }) {
+        throw 'Original camera module must be absent.'
+    }
+    foreach ($name in 'tools/camera/bootdisk.py','tools/camera/boot_flow.py','tools/camera/boot_native.py') {
+        if ((Get-InstallerStreamDigest $zip.GetEntry($name).Open()) -ne (Get-FileHash -LiteralPath (Join-Path $root $name) -Algorithm SHA256).Hash) {
+            throw "Embedded camera component differs from source: $name"
+        }
+    }
     $entries = @($zip.Entries | Where-Object { $_.FullName.StartsWith('release/') })
     if ($entries.Count -ne 2) { throw 'Expected a single card archive and manifest.' }
     $manifestEntry = $zip.GetEntry('release/' + $release.version + '.json')

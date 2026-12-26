@@ -20,7 +20,6 @@ sys.path[:0] = [str(HERE), str(TOOLS), str(CAMERA), str(CAMERA / "usb")]
 import card
 import card_files
 
-K494_HASH = "3c1d90bbfeddbfc83aa46957d2f0a36fa4373df2b740121d79c0dd86dd70c565"
 PKG = ROOT / "release/R52_V7_4_1_FW132.zip"
 MANIFEST = ROOT / "release/V7.4.1.json"
 DATA = Path(os.environ["LOCALAPPDATA"]) / "CrazyLantern/R52"
@@ -28,9 +27,6 @@ BACKUPS = DATA / "CardBackups"
 
 
 def verify_contents():
-    payload = CAMERA / "usb/K494.original.bin"
-    if hashlib.sha256(payload.read_bytes()).hexdigest() != K494_HASH:
-        raise ValueError("内置相机模块校验失败，请重新获取安装助手。")
     return card_files.verify_package(PKG, MANIFEST)
 
 
@@ -89,7 +85,7 @@ def camera(job):
     args = ["bootdisk.py", action, "--run", "--camera-id", session, "--out", str(run),
             "--camera-cardless-idle", "--expected-wpd-id", device]
     if action != "status":
-        args += ["--accept-unvalidated-fw132-bootstrap"]
+        args += ["--confirm-boot-change"]
     old = sys.argv
     log = io.StringIO()
     code = 0
@@ -135,7 +131,7 @@ def execute(job):
         import resolve_crm
         if len(resolve_crm.DIGEST) != 4:
             raise ValueError("CRM SDK 校验清单不完整。")
-        import bootdisk, wpd_factory, r5m2_module_check
+        import bootdisk, boot_flow, boot_native, wpd_factory
         if not __debug__ or ctypes.sizeof(ctypes.c_void_p) != 8:
             raise ValueError("需要 x64 运行环境。")
         result = verify_contents()
