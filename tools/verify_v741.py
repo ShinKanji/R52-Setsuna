@@ -1,4 +1,4 @@
-"""Verify a V7.4.0 card archive offline with the Python standard library."""
+"""Verify a V7.4.1 card archive offline with the Python standard library."""
 
 import argparse
 import hashlib
@@ -12,7 +12,7 @@ else:
     from verify_v731 import verify_startup as verify_common
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "V7.4.0-Slim"
+VERSION = "V7.4.1-Slim"
 
 
 def verify_startup(main, peer):
@@ -35,8 +35,8 @@ def verify_startup(main, peer):
 
 
 def verify(path, contents_only=False):
-    meta = json.loads((ROOT / "release/V7.4.0.json").read_bytes())
-    if (meta["runtime"], meta["firmware"], meta["version"]) != (VERSION, "1.3.2", "V7.4.0"):
+    meta = json.loads((ROOT / "release/V7.4.1.json").read_bytes())
+    if (meta["runtime"], meta["firmware"], meta["version"]) != (VERSION, "1.3.2", "V7.4.1"):
         raise ValueError("Unexpected release manifest")
     files, dirs = meta["files"], meta["empty_directories"]
     if not contents_only and hashlib.sha256(path.read_bytes()).hexdigest() != meta["package_sha256"]:

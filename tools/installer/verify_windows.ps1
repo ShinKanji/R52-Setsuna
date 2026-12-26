@@ -7,13 +7,13 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$manifest = Join-Path $root 'release\V7.4.0.json'
+$manifest = Join-Path $root 'release\V7.4.1.json'
 $release = Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json
-if ($release.version -cne 'V7.4.0' -or $release.runtime -cne 'V7.4.0-Slim') {
+if ($release.version -cne 'V7.4.1' -or $release.runtime -cne 'V7.4.1-Slim') {
     throw 'Release identity mismatch.'
 }
-if (-not $Installer) { $Installer = Join-Path $root 'dist\Windows-R52\CrazyLantern-R52-V7.4.0-Win64.exe' }
-if (-not $Package) { $Package = Join-Path $root ('dist\V7.4.0\' + $release.package) }
+if (-not $Installer) { $Installer = Join-Path $root 'dist\Windows-R52\CrazyLantern-R52-V7.4.1-Win64.exe' }
+if (-not $Package) { $Package = Join-Path $root ('dist\V7.4.1\' + $release.package) }
 $exe = (Resolve-Path -LiteralPath $Installer).Path
 $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
 $version = $release.version.Substring(1) + '.0'

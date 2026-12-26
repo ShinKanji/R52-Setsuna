@@ -1,12 +1,12 @@
 {
-  "version": "V7.4.0",
+  "version": "V7.4.1",
   "firmware": "1.3.2",
-  "runtime": "V7.4.0-Slim",
-  "package": "R52_V7_4_0_FW132.zip",
-  "package_sha256": "728d34ced8251fd5b91f5741e79c0f333d365b7095eb8a7886e11015ba59478f",
-  "package_bytes": 4325341,
+  "runtime": "V7.4.1-Slim",
+  "package": "R52_V7_4_1_FW132.zip",
+  "package_sha256": "845757aee35a1de10e66de881e9e445e4bfbde3118e2a2b383a97d92e0e38aba",
+  "package_bytes": 4325348,
   "files": {
-    "AUTOEXEC.BIN": "43425ed98603fd562e20c706b2a46832943de161b743fac6f9e69cbfb64608dc",
+    "AUTOEXEC.BIN": "593ff9883fc3c89ff1b6d44828fa379d7e94260b9e9311c9fd6b4549677066e5",
     "CFG/DGO_CFG/DGO28.TBL": "173e953202b5f4122885dc1f584ce37273d6879dcd7c99fe8bccadcb1fdd806f",
     "CFG/DGO_CFG/DGOAPS.CFG": "fd7ae9ce7a3dabd1ef32b8f82299d7d09d19a9d55e4e3e1e010e7cedaae5d00e",
     "CFG/DGO_CFG/DGOBLK.CFG": "6590ed0f6f398ded594b71a6d196af559b0a53c6c1f36a5a1eb9270bf46ec10a",
@@ -37,7 +37,7 @@
     "CFG/PHOTO_LUT/PLUTXFER.BIN": "e83ef995ca7eeb3616a83af296e464f2973c32aeceefdb29eeb23b0e83fb3703",
     "CFG/R52SW0.CFG": "0f0f8ad2da09023712ba7f624424c250cfe387bf4ce5e71053523a83d789985a",
     "CFG/R52SW1.CFG": "d3b7c1b611111566f0a4a47bbe16ebf0f2214a226332b66bb00093b9dfeba6fe",
-    "S1_AUTOEXEC.BIN": "c0ce7454571c80d40f3daf96cfdbaaab2e8ec2c627bdd156fbf2a2a1275779e1"
+    "S1_AUTOEXEC.BIN": "804a3426e49e4715b8e88b98a613520cc142d8070901bf1858848804bf5f2206"
   },
   "empty_directories": [
     "CFG/SOUND/"
@@ -50,10 +50,10 @@
     "CFG/DGO_CFG/DGORAW.CFG"
   ],
   "dgo_initially_enabled": false,
-  "hardware_scope": "Host verified V7.4.0 Slim. Hardware feedback covers the separate OG, language, EVF and DGO B3 candidates.",
+  "hardware_scope": "FW 1.3.2, ISO 800 full-frame SDR. DGO C-RAW, C-RAW + JPEG and lossless RAW inspected against a DGO-off C-RAW. Canon DPP edit and export checked on a C-RAW pair.",
   "edition": "Slim",
-  "hardware_tested": false,
-  "parent": "V7.3.3-Slim",
+  "hardware_tested": true,
+  "parent": "V7.4.0-Slim",
   "release": true,
   "diagnostics_preserved": false
 }

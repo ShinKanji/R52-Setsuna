@@ -1,4 +1,4 @@
-"""Build the complete V7.4.0 card kit from source, using a verified local FW132 input."""
+"""Build the complete V7.4.1 card kit from source, using a verified local FW132 input."""
 
 import argparse
 import json
@@ -9,23 +9,23 @@ import zipfile
 
 if __package__:
     from . import build_v731 as stages
-    from .verify_v740 import verify
+    from .verify_v741 import verify
 else:
     import build_v731 as stages
-    from verify_v740 import verify
+    from verify_v741 import verify
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-ARCHIVE = "R52_V7_4_0_FW132.zip"
+ARCHIVE = "R52_V7_4_1_FW132.zip"
 
 
 def package(module, intermediate, out, llvm):
-    from project.v740.link import VERSION, link, sha
+    from project.v741.link import VERSION, link, sha
 
-    expected = json.loads((ROOT / "release/V7.4.0.json").read_bytes())
+    expected = json.loads((ROOT / "release/V7.4.1.json").read_bytes())
     if expected["runtime"] != VERSION or expected["package"] != ARCHIVE:
-        raise ValueError("Unexpected V7.4.0 manifest")
+        raise ValueError("Unexpected V7.4.1 manifest")
     with zipfile.ZipFile(intermediate / stages.ARCHIVE) as base:
         entries = base.infolist()
         payload = {item.filename: base.read(item) for item in entries}
@@ -39,7 +39,7 @@ def package(module, intermediate, out, llvm):
     payload.update({"AUTOEXEC.BIN": main, "S1_AUTOEXEC.BIN": peer})
     files = {name: sha(data) for name, data in payload.items() if not name.endswith("/")}
     if files != expected["files"]:
-        raise ValueError("Built card contents differ from V7.4.0")
+        raise ValueError("Built card contents differ from V7.4.1")
     archive = out / ARCHIVE
     with zipfile.ZipFile(archive, "x") as kit:
         for item in entries:
@@ -87,10 +87,10 @@ def main():
         except (OSError, ValueError, EOFError) as exc:
             parser.error(str(exc))
     args.out.mkdir(parents=True)
-    with tempfile.TemporaryDirectory(prefix="v740-", dir=args.out) as temporary:
+    with tempfile.TemporaryDirectory(prefix="v741-", dir=args.out) as temporary:
         work = Path(temporary)
         module = stages.compile_pair(args, work)
-        intermediate = work / "slim-before-740"
+        intermediate = work / "slim-before-741"
         intermediate.mkdir()
         stages.package(module, intermediate, args.llvm)
         package(module, intermediate, args.out, args.llvm)

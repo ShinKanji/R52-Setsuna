@@ -14,7 +14,7 @@
 
 ## DGO RAW 显影
 
-在支持的拍摄条件下，DGO 普通无损 RAW 会在 CR3 内写入基于 Camera Standard 的 Adobe 显影信息和佳能 DPP 配方，减少打开原片时的亮度回落。曝光或亮度滑块仍从 0 开始。
+在支持的全幅 SDR 拍摄条件下，普通无损 RAW 和 C-RAW 均可获得 DGO 亮度补偿，包括 RAW + JPEG 和 C-RAW + JPEG。CR3 内含基于 Camera Standard 的 Adobe 显影信息和佳能 DPP 配方，曝光或亮度滑块仍从 0 开始。
 
 ## DGO 黑电平矫正
 
@@ -22,11 +22,11 @@
 
 ## 打包
 
-在发布仓库根目录使用完整安装的 Windows x64 Python 3.12 运行。需要 Windows 自带的 .NET Framework 4.x 编译器与 WPF 程序集。先将 V7.4.0 的完整卡包放在电脑上。下列测试和打包均使用 `dist/V7.4.0/R52_V7_4_0_FW132.zip`。
+在发布仓库根目录使用完整安装的 Windows x64 Python 3.12 运行。需要 Windows 自带的 .NET Framework 4.x 编译器与 WPF 程序集。先将 V7.4.1 的完整卡包放在电脑上。下列测试和打包均使用 `dist/V7.4.1/R52_V7_4_1_FW132.zip`。
 
 ```powershell
 python -m pip install -r tools/dgo/requirements.txt
-python -B -X utf8 tools/installer/build_windows.py --package dist/V7.4.0/R52_V7_4_0_FW132.zip --out dist/Windows-R52
+python -B -X utf8 tools/installer/build_windows.py --package dist/V7.4.1/R52_V7_4_1_FW132.zip --out dist/Windows-R52
 ```
 
 打包器核对卡包摘要、内容和目录清单，打入已发布的完整卡包、K494、BootDisk 与卡标记工具、Python 运行环境。运行时解压到独立临时目录，退出时清理。界面使用的音频和图像由编译器直接嵌入助手，不会写入存储卡。
@@ -44,7 +44,7 @@ python -B -X utf8 -m unittest discover -s tools/installer -p "test_*.py" -v
 python -B tools/installer/check_layout.py
 & ./tools/installer/verify_windows.ps1
 python -B -X utf8 tools/check_offline.py
-$exe = (Resolve-Path -LiteralPath 'dist/Windows-R52/CrazyLantern-R52-V7.4.0-Win64.exe').Path
+$exe = (Resolve-Path -LiteralPath 'dist/Windows-R52/CrazyLantern-R52-V7.4.1-Win64.exe').Path
 $report = Join-Path (Get-Location).Path 'local/installer-preview'
 Start-Process -FilePath $exe -ArgumentList @('--offline-check', ('"' + $report + '"')) -WindowStyle Hidden -Wait -PassThru
 ```

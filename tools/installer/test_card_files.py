@@ -14,8 +14,8 @@ else:
     import card_files as cf
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = ROOT / "release/V7.4.0.json"
-ARCHIVE = ROOT / "dist/V7.4.0/R52_V7_4_0_FW132.zip"
+MANIFEST = ROOT / "release/V7.4.1.json"
+ARCHIVE = ROOT / "dist/V7.4.1/R52_V7_4_1_FW132.zip"
 
 
 class CardFiles(unittest.TestCase):
@@ -173,7 +173,8 @@ class CardFiles(unittest.TestCase):
     def test_stale_runtime_is_rejected(self):
         stale = self.tmp / 'old.json'
         manifest = json.loads(MANIFEST.read_bytes())
-        for runtime in ('V7.3.1-CFG1', 'V7.3.1-CFG2', 'V7.3.1-FINE-Icons-C3-Slim', 'V7.4.0-Dev'):
+        for runtime in ('V7.3.1-CFG1', 'V7.3.1-CFG2', 'V7.3.1-FINE-Icons-C3-Slim',
+                        'V7.4.0-Dev', 'V7.4.0-Slim', 'V7.4.1-Dev'):
             manifest['runtime'] = runtime
             stale.write_text(json.dumps(manifest))
             with self.subTest(runtime=runtime), self.assertRaises(ValueError):

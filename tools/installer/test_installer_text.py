@@ -68,15 +68,16 @@ class AssistantTextTests(unittest.TestCase):
         self.assertIn("普通无损 RAW", description)
         self.assertIn("standard lossless RAW", self.en[description])
         for text in (description, self.en[description]):
-            for phrase in ("CR3", "Adobe", "Camera Standard", "DPP", "0"):
+            for phrase in ("SDR", "C-RAW", "C-RAW + JPEG", "CR3", "Adobe", "Camera Standard", "DPP", "0"):
                 self.assertIn(phrase, text)
-        self.assertIn(description, (HERE / "使用说明.txt").read_text("utf8"))
+        for name in ("使用说明.txt", "README.md"):
+            self.assertIn(description, (HERE / name).read_text("utf8"))
 
     def test_release_identity(self):
-        manifest = json.loads((ROOT / "release/V7.4.0.json").read_bytes())
+        manifest = json.loads((ROOT / "release/V7.4.1.json").read_bytes())
         version = manifest["version"]
         self.assertEqual(manifest["runtime"], version + "-Slim")
-        self.assertEqual(version, "V7.4.0")
+        self.assertEqual(version, "V7.4.1")
         identity = ET.parse(HERE / "app.manifest").find(".//{*}assemblyIdentity")
         self.assertEqual(identity.get("version"), version[1:] + ".0")
         for key in ("AssemblyVersion", "AssemblyFileVersion"):
@@ -84,7 +85,7 @@ class AssistantTextTests(unittest.TestCase):
         for name in ("App.cs", "Main.xaml", "English.json", "使用说明.txt"):
             text = (HERE / name).read_text("utf8")
             self.assertIn(version, text)
-            self.assertNotRegex(text, r"V7[.]3[.]\d")
+            self.assertNotRegex(text, r"V7[.]3[.]\d|V7[.]4[.]0")
 
     def test_camera_software_reminder(self):
         page = self.layout.find(".//*[@Name='Cam']")

@@ -1,4 +1,4 @@
-"""Link the lossless CR3 preview and per-shot metadata into the 1.3.2 Slim layout."""
+"""Link the RAW and C-RAW preview and per-shot metadata into the 1.3.2 Slim layout."""
 
 from pathlib import Path
 import hashlib
@@ -10,7 +10,7 @@ from elftools.elf.elffile import ELFFile
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
-VERSION = "V7.4.0-Slim"
+VERSION = "V7.4.1-Slim"
 STAMP = 0x178030
 INPUTS = (
     "cd6259677b86f96402c48bc778c27a9cf9ebc09875a1d1c10c944ca5d215ab98",
@@ -112,7 +112,7 @@ def offset(addr):
 
 def link(main, peer, llvm):
     if not __debug__ or (sha(main), sha(peer)) != INPUTS:
-        raise ValueError("Unexpected input to the V7.4.0 CR3 stage")
+        raise ValueError("Unexpected input to the V7.4.1 CR3 stage")
     check_file = PROJECT / "release_slim/s1_checks.py"
     if not check_file.is_file():
         check_file = PROJECT / "release_slim4/s1_checks.py"

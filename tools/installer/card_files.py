@@ -1,4 +1,4 @@
-"""V7.4.0 card file operations. The caller pins a USB exFAT volume before use."""
+"""V7.4.1 card file operations. The caller pins a USB exFAT volume before use."""
 import ctypes
 import hashlib
 import io
@@ -12,7 +12,7 @@ import struct
 import zipfile
 
 
-PACKAGE_SHA256 = "728d34ced8251fd5b91f5741e79c0f333d365b7095eb8a7886e11015ba59478f"
+PACKAGE_SHA256 = "845757aee35a1de10e66de881e9e445e4bfbde3118e2a2b383a97d92e0e38aba"
 BOOT = ("S1_AUTOEXEC.BIN", "AUTOEXEC.BIN")
 CURVE = "CFG/PHOTO_LUT/PLUTXFER.BIN"
 CATALOG = "CFG/PHOTO_LUT/PHOTO_LUT.CAT"
@@ -29,18 +29,18 @@ def _sha(data):
 def _package(archive, manifest):
     # Snapshot the small PC archive once. Never extract paths from an untrusted ZIP.
     archive = Path(archive)
-    if archive.stat().st_size != 4325341:
-        raise ValueError("V7.4.0 完整卡包大小不符，请检查安装程序。")
+    if archive.stat().st_size != 4325348:
+        raise ValueError("V7.4.1 完整卡包大小不符，请检查安装程序。")
     raw = archive.read_bytes()
     if _sha(raw) != PACKAGE_SHA256:
-        raise ValueError("V7.4.0 完整卡包校验失败，请检查安装程序。")
+        raise ValueError("V7.4.1 完整卡包校验失败，请检查安装程序。")
     meta = json.loads(Path(manifest).read_bytes())
-    if (meta.get("version") != "V7.4.0" or meta.get("firmware") != "1.3.2"
-            or meta.get("runtime") != "V7.4.0-Slim" or meta.get("package_sha256") != PACKAGE_SHA256
-            or meta.get("package") != "R52_V7_4_0_FW132.zip"
+    if (meta.get("version") != "V7.4.1" or meta.get("firmware") != "1.3.2"
+            or meta.get("runtime") != "V7.4.1-Slim" or meta.get("package_sha256") != PACKAGE_SHA256
+            or meta.get("package") != "R52_V7_4_1_FW132.zip"
             or meta.get("empty_directories") != ["CFG/SOUND/"]
             or meta.get("package_bytes") != len(raw)):
-        raise ValueError("安装清单与 V7.4.0 完整卡包不匹配。")
+        raise ValueError("安装清单与 V7.4.1 完整卡包不匹配。")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         hashes = meta["files"]
         if sorted(z.namelist()) != sorted([*hashes, "CFG/SOUND/"]) or z.read("CFG/SOUND/"):
@@ -52,7 +52,7 @@ def _package(archive, manifest):
 
 
 def verify_package(archive, manifest):
-    return {"version": "V7.4.0", "sha256": PACKAGE_SHA256,
+    return {"version": "V7.4.1", "sha256": PACKAGE_SHA256,
             "files": len(_package(archive, manifest))}
 
 

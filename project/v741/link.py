@@ -13,7 +13,9 @@ from . import geometry, language
 from .dgo_b3.link import link as link_cr3
 
 HERE = Path(__file__).resolve().parent
-VERSION = "V7.4.0-Slim"
+# This intermediate pair is a pinned input to the per-file DGO stage.
+RATE_STAGE = "V7.4.0-Slim"
+VERSION = "V7.4.1-Slim"
 STAMP = 0x178030
 SLOTS = (0xB20D0, 0xB20E0)
 PARTS = [("pending", 0x407B40, 0x407C00), ("check", 0x407C50, 0x407D00)]
@@ -87,6 +89,6 @@ def apply_rate(image, peer, llvm):
         )
     for pos, word in zip(SLOTS, fine.sampler_checksums(data)):
         data[pos : pos + 8] = fine.checksum_words(word)
-    data[STAMP : STAMP + 16] = identity(VERSION, data, peer)
-    verify_link(data, peer, VERSION)
+    data[STAMP : STAMP + 16] = identity(RATE_STAGE, data, peer)
+    verify_link(data, peer, RATE_STAGE)
     return bytes(data), peer, info

@@ -1,4 +1,4 @@
-"""V7.4.0 release checks on a local ZIP. No camera or card access."""
+"""V7.4.1 release checks on a local ZIP. No camera or card access."""
 
 from pathlib import Path
 import argparse
@@ -9,18 +9,18 @@ import unittest
 import zipfile
 
 if __package__:
-    from .verify_v740 import verify, verify_startup
+    from .verify_v741 import verify, verify_startup
 else:
-    from verify_v740 import verify, verify_startup
+    from verify_v741 import verify, verify_startup
 
-ARCHIVE = Path(__file__).resolve().parents[1] / "dist/V7.4.0/R52_V7_4_0_FW132.zip"
+ARCHIVE = Path(__file__).resolve().parents[1] / "dist/V7.4.1/R52_V7_4_1_FW132.zip"
 
 
 class Release(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if not ARCHIVE.is_file():
-            raise unittest.SkipTest("Build the V7.4.0 archive first")
+            raise unittest.SkipTest("Build the V7.4.1 archive first")
         with zipfile.ZipFile(ARCHIVE) as z:
             cls.main = z.read("AUTOEXEC.BIN")
             cls.peer = z.read("S1_AUTOEXEC.BIN")
@@ -74,8 +74,19 @@ class Release(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "volume stamp"):
                     verify_startup(main, self.peer)
 
+    def test_cr3_file_types(self):
+        # Both per-file gates must admit exactly 0x100 and 0x8000 with a zero upper word.
+        # Check the actual comparisons and branch targets of the released Thumb code.
+        for name, offset, code in (
+            ("reserve", 0x4E44, "b8f5807f 02d0 b8f5004f 06d1 b9f1000f 03d1"),
+            ("finalize", 0x4E8E, "b6f5807f 02d0 b6f5004f 09d1 002f 07d1"),
+        ):
+            with self.subTest(stage=name):
+                expected = bytes.fromhex(code)
+                self.assertEqual(self.peer[offset : offset + len(expected)], expected)
+
     def test_dgo_recipe_table(self):
-        recipe = Path(__file__).resolve().parents[1] / "project/v740/dgo_b3/recipe.py"
+        recipe = Path(__file__).resolve().parents[1] / "project/v741/dgo_b3/recipe.py"
         expected = runpy.run_path(str(recipe))["canon_recipe"]
         fixed = self.peer[0x5D10:0x5E00]
         where = self.peer[0x5E00:0x5E3C]

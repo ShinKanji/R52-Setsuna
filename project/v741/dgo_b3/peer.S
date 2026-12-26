@@ -27,6 +27,18 @@ route:
     b.w release
 5:  b.w inherited
 
+/* FW132 dispatches one 64-bit file type at a time, including when a
+ * second JPEG is requested. Use exact equality at both ends. A bitwise
+ * mask would admit mixed output descriptors and double-pixel RAW. */
+.macro check_cr3_type lo, hi, fallback
+    cmp.w \lo,#0x100
+    beq 9f
+    cmp.w \lo,#0x8000
+    bne \fallback
+9:  cmp \hi,#0
+    bne \fallback
+.endm
+
 /* Only the original TimedMeta allocation. r7 remains its nominal size. */
 .global meta_entry
 .thumb_func
@@ -38,13 +50,7 @@ meta_entry:
     ldr r12,=0xe0435c45
     cmp r3,r12
     bne 1f
-    /* The per-file RAW type arrives in r2:r3. FW132 E04246B0/B6
-     * preserve these words in r8:r9. Keep DPRAW, C-RAW and unknown
-     * high bits on the original path. */
-    cmp.w r8,#0x100
-    bne 1f
-    cmp.w r9,#0
-    bne 1f
+    check_cr3_type r8,r9,1f
     ldr r3,[sp,#0x58]
     bl acquire
     b 2f
@@ -73,10 +79,7 @@ finish_entry:
     mov r1,r5
     ldr r12,=0xe0334499
     blx r12
-    cmp.w r6,#0x100
-    bne 3f
-    cmp r7,#0
-    bne 3f
+    check_cr3_type r6,r7,3f
     mov r0,r4
     mov r1,r5
     ldr r12,=0xe03357eb
