@@ -248,7 +248,7 @@ class CardIsolation(unittest.TestCase):
         self.reader.mark.return_value = {"drive": "X", "state": "marked"}
         self.reader.clear.return_value = self.reader.inspect.return_value
         self.reader.file_root.side_effect = lambda _: nullcontext(self.root)
-        self.enterContext(patch.object(engine, "PKG", engine.ROOT / "dist/V7.4.1/R52_V7_4_1_FW132.zip"))
+        self.enterContext(patch.object(engine, "PKG", engine.ROOT / "dist/V7.4.2/R52_V7_4_2_FW132.zip"))
         self.enterContext(patch.object(engine, "CAMERA", self.root / "missing-camera-tools"))
         self.enterContext(patch.dict(sys.modules, {
             name: None for name in ("bootdisk", "device_version", "wpd_factory", "wpd_probe",
@@ -266,13 +266,13 @@ class CardIsolation(unittest.TestCase):
                 item, = run("cards")["items"]
                 card = run("inspect", card=item)
                 install = run("plan", card=card, action="install")
-                self.assertEqual(len(run("apply", card=card, plan=install, confirmed=True)["written"]), 32)
+                self.assertEqual(len(run("apply", card=card, plan=install, confirmed=True)["written"]), 39)
                 marked = run("mark", card=card, confirmed=True)
                 self.assertEqual(marked["state"], "marked")
                 restored = run("clear", card=marked, confirmed=True)
                 self.assertEqual(restored["state"], "clear")
                 remove = run("plan", card=restored, action="remove", purge=True)
-                self.assertEqual(len(run("apply", card=restored, plan=remove, confirmed=True)["removed"]), 32)
+                self.assertEqual(len(run("apply", card=restored, plan=remove, confirmed=True)["removed"]), 39)
                 self.assertEqual(list(self.root.iterdir()), [])
 
     def test_card_mutations_require_confirmation(self):

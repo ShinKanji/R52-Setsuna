@@ -31,3 +31,5 @@ __pycache__/
 !project/cfg_layout/defaults/DGOLOW.CFG
 !project/cfg_layout/defaults/DGOAPS.CFG
 !project/cfg_layout/defaults/DGORAW.CFG
+
+!project/v742/sounds/*.WAV

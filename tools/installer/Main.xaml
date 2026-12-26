@@ -511,7 +511,7 @@
                 <Border DockPanel.Dock="Bottom" Background="{DynamicResource RailInset}" CornerRadius="10" Padding="14,11,14,12" Margin="0,12,0,0">
                     <StackPanel>
                         <TextBlock Text="EOS R5 Mark II" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource RailTitle}"/>
-                        <TextBlock FontSize="12" Foreground="{DynamicResource RailLabel}" Margin="0,3,0,0" Text="支持固件 1.3.2  ·  插件 V7.4.1"/>
+                        <TextBlock FontSize="12" Foreground="{DynamicResource RailLabel}" Margin="0,3,0,0" Text="支持固件 1.3.2  ·  插件 V7.4.2"/>
                     </StackPanel>
                 </Border>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -605,7 +605,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Name="PageTitle" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource HeadingInk}" Text="存储卡"/>
-                    <TextBlock Name="PageHint" Foreground="{DynamicResource HintInk}" Style="{StaticResource Body}" Margin="0,4,8,0" Text="使用读卡器管理启动卡和 V7.4.1 插件文件，无需连接相机。"/>
+                    <TextBlock Name="PageHint" Foreground="{DynamicResource HintInk}" Style="{StaticResource Body}" Margin="0,4,8,0" Text="使用读卡器管理启动卡和 V7.4.2 插件文件，无需连接相机。"/>
                 </StackPanel>
                 <Border Name="StateBox" Grid.Column="1" Style="{StaticResource Chip}" Margin="12,0,0,0">
                     <StackPanel Orientation="Horizontal">
@@ -655,7 +655,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Style="{StaticResource Heading}" Text="插件文件"/>
                                         <Border Background="#F1F2F4" CornerRadius="5" Padding="6,1,6,2" Margin="9,1,0,0" VerticalAlignment="Center">
-                                            <TextBlock FontFamily="Consolas" FontSize="12" Foreground="{StaticResource Text2}" Text="V7.4.1"/>
+                                            <TextBlock FontFamily="Consolas" FontSize="12" Foreground="{StaticResource Text2}" Text="V7.4.2"/>
                                         </Border>
                                     </StackPanel>
                                 </DockPanel>
@@ -729,7 +729,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Style="{StaticResource Subtle}" Text="内置卡包"/>
-                                        <TextBlock Style="{StaticResource Value}" Text="V7.4.1"/>
+                                        <TextBlock Style="{StaticResource Value}" Text="V7.4.2"/>
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
@@ -883,7 +883,7 @@
                                 </DockPanel>
                                 <DockPanel Style="{StaticResource FeatureRow}">
                                     <TextBlock Style="{StaticResource FeatureName}" Text="自定义电子快门音"/>
-                                    <TextBlock Style="{StaticResource Body}" Text="将不超过 2 秒的 PCM WAV 放入启动卡的 CFG/SOUND 文件夹，重启后即可在全电子快门下使用。"/>
+                                    <TextBlock Style="{StaticResource Body}" Text="照片菜单第 7 页可试听并选择快门声。内置 7 段，支持在 CFG/SOUND 放入最长 2 秒的 PCM WAV，最多 8 个文件。"/>
                                 </DockPanel>
                             </StackPanel>
                         </Border>
@@ -1102,7 +1102,7 @@
                                         <Image Source="{StaticResource Crystal}" Width="35" Height="35"/>
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="R52-Setsuna   ·   V7.4.1" Style="{StaticResource Value}" Margin="0" FontSize="16"/>
+                                        <TextBlock Text="R52-Setsuna   ·   V7.4.2" Style="{StaticResource Value}" Margin="0" FontSize="16"/>
                                         <TextBlock Name="DeveloperRepoUrl" Style="{StaticResource Subtle}" FontSize="13"
                                                    Margin="0,3,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
@@ -1259,7 +1259,7 @@
                 </Border>
                 <StackPanel VerticalAlignment="Center">
                   <TextBlock Text="CrazyLantern" FontSize="18" FontFamily="Bahnschrift, Segoe UI" FontWeight="SemiBold" Foreground="{StaticResource Text1}"/>
-                  <TextBlock Text="R52 安装助手  ·  V7.4.1" FontSize="12" Margin="0,1,0,0" Foreground="{StaticResource Text3}"/>
+                  <TextBlock Text="R52 安装助手  ·  V7.4.2" FontSize="12" Margin="0,1,0,0" Foreground="{StaticResource Text3}"/>
                 </StackPanel>
               </DockPanel>
               <TextBlock Text="本软件免费提供，源码见项目仓库。" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="20" Foreground="{StaticResource Text1}"/>

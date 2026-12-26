@@ -14,8 +14,8 @@ else:
     import card_files as cf
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = ROOT / "release/V7.4.1.json"
-ARCHIVE = ROOT / "dist/V7.4.1/R52_V7_4_1_FW132.zip"
+MANIFEST = ROOT / "release/V7.4.2.json"
+ARCHIVE = ROOT / "dist/V7.4.2/R52_V7_4_2_FW132.zip"
 
 
 class CardFiles(unittest.TestCase):
@@ -47,11 +47,11 @@ class CardFiles(unittest.TestCase):
         return self.commit(self.preview())
 
     def test_fresh_reinstall_and_selective_remove(self):
-        self.assertEqual(cf.verify_package(ARCHIVE, MANIFEST)["files"], 32)
+        self.assertEqual(cf.verify_package(ARCHIVE, MANIFEST)["files"], 39)
         with patch.object(cf, "_flush") as flushed:
             result = self.install()
             flushed.assert_called_once_with(self.card)
-        self.assertEqual(len(result["written"]), 32)
+        self.assertEqual(len(result["written"]), 39)
         self.assertEqual(result["written"][-2:], list(cf.BOOT))
         self.assertTrue((self.card / "CFG/SOUND").is_dir())
         user_files = {"DCIM/100EOS/shot.CR3": b"photos", "CFG/SOUND/SHUTTER.WAV": b"wav",
@@ -95,6 +95,28 @@ class CardFiles(unittest.TestCase):
                 self.assertEqual(p.stat().st_size, len(data))
             else:
                 self.assertEqual(p.read_bytes(), data)
+
+    def test_upgrade_keeps_custom_wavs_reachable_and_preserves_preferences(self):
+        import zlib
+        directory = self.card / "CFG/SOUND"
+        directory.mkdir(parents=True)
+        for name in ("my.wav", "your.wav", "01-SIU.WAV"):
+            (directory / name).write_bytes(b"personal")
+        body = struct.pack("<II104s", 0x31444e53, 3, b"my.wav")
+        config = body + struct.pack("<I", zlib.crc32(body))
+        (directory / "R52SND0.CFG").write_bytes(config)
+        (directory / "R52SND1.CFG").write_bytes(bytes(116))
+        self.install()
+        self.assertEqual(len([p for p in directory.iterdir() if p.suffix.lower()==".wav"]),8)
+        self.assertEqual((directory / "01-SIU.WAV").read_bytes(), b"personal")
+        self.assertEqual(self.preview()["create"], [])
+        self.commit(self.preview("remove"))
+        self.assertEqual((directory / "R52SND0.CFG").read_bytes(), config)
+        self.commit(self.preview("remove", True))
+        self.assertFalse((directory / "R52SND0.CFG").exists())
+        self.assertEqual((directory / "R52SND1.CFG").read_bytes(), bytes(116))
+        for name in ("my.wav","your.wav","01-SIU.WAV"):
+            self.assertEqual((directory / name).read_bytes(), b"personal")
 
     def test_legacy_layout_keeps_custom_calibration_and_lut_files(self):
         self.install()
@@ -174,7 +196,7 @@ class CardFiles(unittest.TestCase):
         stale = self.tmp / 'old.json'
         manifest = json.loads(MANIFEST.read_bytes())
         for runtime in ('V7.3.1-CFG1', 'V7.3.1-CFG2', 'V7.3.1-FINE-Icons-C3-Slim',
-                        'V7.4.0-Dev', 'V7.4.0-Slim', 'V7.4.1-Dev'):
+                        'V7.4.0-Dev', 'V7.4.0-Slim', 'V7.4.1-Dev', 'V7.4.1-Slim', 'V7.4.2-Dev'):
             manifest['runtime'] = runtime
             stale.write_text(json.dumps(manifest))
             with self.subTest(runtime=runtime), self.assertRaises(ValueError):

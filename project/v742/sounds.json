@@ -1,0 +1,62 @@
+{
+  "pcm": "mono s16le",
+  "sample_rate": 24000,
+  "sounds": [
+    {
+      "name": "01-SIU.WAV",
+      "label": "C 罗 · SIU",
+      "samples": 29696,
+      "seconds": 1.2373,
+      "sha256": "87a46b5171030947615368488a43610cc51bc3ea2583e3f3a6df48ab3c296f9e",
+      "source": "https://www.myinstants.com/en/instant/grito-ronaldo-siii/"
+    },
+    {
+      "name": "02-Messi.WAV",
+      "label": "梅西 · ¿Qué mirás, bobo?",
+      "samples": 20016,
+      "seconds": 0.834,
+      "sha256": "e1a5bdcf26edd2da96a5e2fbcf1404a6fffa94c1bc4002c9862d408de2dd1799",
+      "source": "https://www.myinstants.com/en/instant/que-miras-bobo-messi-18772/"
+    },
+    {
+      "name": "03-Asuka.WAV",
+      "label": "明日香 · あんたバカぁ？",
+      "samples": 26472,
+      "seconds": 1.103,
+      "sha256": "f8c57fbdefdb3d7b107305888cce27a929308405b0d5db139628530e181269de",
+      "source": "https://www.myinstants.com/en/instant/asuka-anta-baka-95400/"
+    },
+    {
+      "name": "04-Ciallo.WAV",
+      "label": "因幡巡 · Ciallo!",
+      "samples": 17904,
+      "seconds": 0.746,
+      "sha256": "b7d3ca8a28ac3b7f1129d4d1c9a768cf106b74c18c4678b0da59d748b0affe16",
+      "source": "https://www.myinstants.com/en/instant/meguru-ciallo-56378/"
+    },
+    {
+      "name": "05-Mambo.WAV",
+      "label": "曼波 · マンボ",
+      "samples": 19080,
+      "seconds": 0.795,
+      "sha256": "f20c49b06259983ec1f7f5b25981bfcea89f1d2720250aa3f3cd3bee8d1833b1",
+      "source": "https://www.myinstants.com/en/instant/manbo-39136/"
+    },
+    {
+      "name": "06-YuanShen.WAV",
+      "label": "原神",
+      "samples": 20640,
+      "seconds": 0.86,
+      "sha256": "f9f808c48c13b2714897a9cafdf962a45c461b27d1150225c84bc7890112d4dd",
+      "source": "https://github.com/pamaforce/op-start-up/blob/3de9edccf53575b02bb878b1d9c08c738aa5daae/OPGo.mp3"
+    },
+    {
+      "name": "07-QiDong.WAV",
+      "label": "启动",
+      "samples": 23520,
+      "seconds": 0.98,
+      "sha256": "a34b336dff2abe188b4cff2671bdf7f308a12f55c9fd6de357cc8df4722783d5",
+      "source": "https://github.com/pamaforce/op-start-up/blob/3de9edccf53575b02bb878b1d9c08c738aa5daae/OPGo.mp3"
+    }
+  ]
+}

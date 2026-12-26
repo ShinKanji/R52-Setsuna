@@ -1,4 +1,4 @@
-"""V7.4.1 card file operations. The caller pins a USB exFAT volume before use."""
+"""V7.4.2 card file operations. The caller pins a USB exFAT volume before use."""
 import ctypes
 import hashlib
 import io
@@ -12,7 +12,7 @@ import struct
 import zipfile
 
 
-PACKAGE_SHA256 = "845757aee35a1de10e66de881e9e445e4bfbde3118e2a2b383a97d92e0e38aba"
+PACKAGE_SHA256 = "4a1afb069a938c708b66bfd74f1d9a593ca3c280903f39dfb4eaf6dbed67ca38"
 BOOT = ("S1_AUTOEXEC.BIN", "AUTOEXEC.BIN")
 CURVE = "CFG/PHOTO_LUT/PLUTXFER.BIN"
 CATALOG = "CFG/PHOTO_LUT/PHOTO_LUT.CAT"
@@ -29,21 +29,21 @@ def _sha(data):
 def _package(archive, manifest):
     # Snapshot the small PC archive once. Never extract paths from an untrusted ZIP.
     archive = Path(archive)
-    if archive.stat().st_size != 4325348:
-        raise ValueError("V7.4.1 完整卡包大小不符，请检查安装程序。")
+    if archive.stat().st_size != 4609229:
+        raise ValueError("V7.4.2 完整卡包大小不符，请检查安装程序。")
     raw = archive.read_bytes()
     if _sha(raw) != PACKAGE_SHA256:
-        raise ValueError("V7.4.1 完整卡包校验失败，请检查安装程序。")
+        raise ValueError("V7.4.2 完整卡包校验失败，请检查安装程序。")
     meta = json.loads(Path(manifest).read_bytes())
-    if (meta.get("version") != "V7.4.1" or meta.get("firmware") != "1.3.2"
-            or meta.get("runtime") != "V7.4.1-Slim" or meta.get("package_sha256") != PACKAGE_SHA256
-            or meta.get("package") != "R52_V7_4_1_FW132.zip"
-            or meta.get("empty_directories") != ["CFG/SOUND/"]
+    if (meta.get("version") != "V7.4.2" or meta.get("firmware") != "1.3.2"
+            or meta.get("runtime") != "V7.4.2-Slim" or meta.get("package_sha256") != PACKAGE_SHA256
+            or meta.get("package") != "R52_V7_4_2_FW132.zip"
+            or meta.get("empty_directories") != []
             or meta.get("package_bytes") != len(raw)):
-        raise ValueError("安装清单与 V7.4.1 完整卡包不匹配。")
+        raise ValueError("安装清单与 V7.4.2 完整卡包不匹配。")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         hashes = meta["files"]
-        if sorted(z.namelist()) != sorted([*hashes, "CFG/SOUND/"]) or z.read("CFG/SOUND/"):
+        if len(hashes) != 39 or sorted(z.namelist()) != sorted(hashes):
             raise ValueError("卡包文件清单不完整或存在多余文件。")
         files = {name: z.read(name) for name in hashes}
     if any(_sha(data) != hashes[name] for name, data in files.items()):
@@ -52,7 +52,7 @@ def _package(archive, manifest):
 
 
 def verify_package(archive, manifest):
-    return {"version": "V7.4.1", "sha256": PACKAGE_SHA256,
+    return {"version": "V7.4.2", "sha256": PACKAGE_SHA256,
             "files": len(_package(archive, manifest))}
 
 
@@ -178,7 +178,7 @@ def _preview(root, files, action, purge):
             result["conflicts"].append(str(exc))
             return result, info
 
-    names = set(files) | {DGO_SWITCH, *CALIBRATION}
+    names = set(files) | {DGO_SWITCH, *CALIBRATION, "CFG/SOUND/R52SND0.CFG", "CFG/SOUND/R52SND1.CFG"}
     listed = {os.path.normcase(name) for name in names}
     # Only enumerate the top level of the plugin's three resource folders.
     for folder, ext in (("CFG/PHOTO_LUT/Cache", ".bin"), ("CFG/PHOTO_LUT/Library", ".cube"),
@@ -208,6 +208,19 @@ def _preview(root, files, action, purge):
             _legacy(root, files, info, result)
         except ValueError as exc:
             result["conflicts"].append(str(exc))
+        # Keep existing and migrated custom clips reachable in the 8-file picker.
+        # Names already in use take priority, even if this is a modified example.
+        def sound_path(name):
+            return name.lower().startswith("cfg/sound/") and name.lower().endswith(".wav")
+        occupied = {n.lower() for n in info if sound_path(n)}
+        occupied.update(n.lower() for _, n in result["moves"] if sound_path(n))
+        for name in list(result["create"]):
+            if sound_path(name):
+                if len(occupied) >= 8:
+                    result["create"].remove(name)
+                    result["bytes"] -= len(files[name])
+                else:
+                    occupied.add(name.lower())
         if shutil.disk_usage(root).free < result["bytes"]:
             result["conflicts"].append("卡上可用空间不足，无法暂存完整写入内容。")
     else:
@@ -235,6 +248,12 @@ def _preview(root, files, action, purge):
                 delete = identified and entry.st_size == len(files[name])
             elif name == CATALOG:
                 delete = purge and catalog is not None
+            elif name in ("CFG/SOUND/R52SND0.CFG", "CFG/SOUND/R52SND1.CFG"):
+                # Only remove a valid preference record when explicitly clearing settings.
+                import zlib
+                raw = (root / name).read_bytes() if purge and entry.st_size == 116 else b""
+                delete = bool(raw and raw[:4] == b"SND1" and
+                              zlib.crc32(raw[:-4]) == int.from_bytes(raw[-4:], "little"))
             elif name.endswith(".CFG") and name not in CALIBRATION:
                 delete = purge
             elif name.startswith("CFG/PHOTO_LUT/Cache/") and name.lower().endswith(".bin"):

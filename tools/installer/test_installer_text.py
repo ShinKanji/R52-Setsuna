@@ -74,10 +74,10 @@ class AssistantTextTests(unittest.TestCase):
             self.assertIn(description, (HERE / name).read_text("utf8"))
 
     def test_release_identity(self):
-        manifest = json.loads((ROOT / "release/V7.4.1.json").read_bytes())
+        manifest = json.loads((ROOT / "release/V7.4.2.json").read_bytes())
         version = manifest["version"]
         self.assertEqual(manifest["runtime"], version + "-Slim")
-        self.assertEqual(version, "V7.4.1")
+        self.assertEqual(version, "V7.4.2")
         identity = ET.parse(HERE / "app.manifest").find(".//{*}assemblyIdentity")
         self.assertEqual(identity.get("version"), version[1:] + ".0")
         for key in ("AssemblyVersion", "AssemblyFileVersion"):
