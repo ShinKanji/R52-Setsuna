@@ -1,27 +1,10 @@
 ![CrazyLantern 大开眼界 旗舰新生｜EOS R5 Mark II 的 4K60 FINE、Open Gate RAW、DGO 照片RAW 双 ISO 融合与智能连拍](docs/images/crazylantern-overview.png)
 
-# R52 CrazyLantern V7.4.2
+# R52 CrazyLantern V7.4.3
 
 CrazyLantern 是一款免费的存储卡插件，适用于 **Canon EOS R5 Mark II，佳能固件 1.3.2**。插件从存储卡启动，相机保留原厂固件。
 
-## V7.4.2 更新
-
-- **电子快门声选择**。照片拍摄菜单第 7 页新增「电子快门声」，可以选择原厂声或最多 8 个 WAV 文件。
-- **暂选试听**。移动光标即可试听，按 SET 确认，按 MENU 返回并保留原来的声音。修复了部分开机后所有选项都无法试听的问题。
-- **内置七段声音**。依次为 SIU、梅西、明日香、Ciallo!、曼波、原神、启动。新卡首次开机默认使用原厂声。
-
-[试听与文件格式](docs/0-功能介绍.md#自定义电子快门音) · [音效来源](project/v742/SOUNDS.md)
-
-### V7.4.1 更新
-
-- **DGO RAW 新增 C-RAW 显影支持**。使用全幅 SDR 拍摄 C-RAW 或 C-RAW + JPEG 时，符合条件的 CR3 也会写入佳能 DPP 配方。[查看支持范围](docs/0-功能介绍.md#照片-dgo)
-
-### V7.4.0 更新
-
-- **机身菜单新增繁體中文**。插件菜单和 Q 速控会跟随机身语言自动切换。
-- **DGO RAW**。增加了专用的图片配置文件，修复了亮度渲染异常的问题。支持的普通无损 RAW 还会写入佳能 DPP 显影配方。
-- **修复录制中切屏黑屏**。修复低分辨率待机配合部分 Canon Log 设置时，UHD 59.94P FINE 录制中切换到取景器可能导致双屏黑到停录的问题。
-- **修复 OG 启动和取景画幅**。解决开启对焦呼吸校正时，部分镜头切到 8K OG Binned 后重启黑屏的问题。RAW 预设为 OG Full 或 Binned 时，从普通 4K 切到 FINE 后，取景器按当前短片画幅显示。
+**[版本更新日志](CHANGELOG.md)** · [下载最新版](https://github.com/UUhiteCat/R52-Setsuna/releases/latest) · [功能介绍](docs/0-功能介绍.md)
 
 ## 两种安装方式
 
@@ -30,17 +13,18 @@ CrazyLantern 是一款免费的存储卡插件，适用于 **Canon EOS R5 Mark I
 ### 1. 下载源码，自己构建卡包
 
 1. [下载源码](https://github.com/UUhiteCat/R52-Setsuna/archive/refs/heads/main.zip)并解压，按[构建说明](docs/1-如何构建该固件插件.md)准备工具，指定 FIR 所在的文件夹。
-2. 新卡将 `R52_V7_4_2_FW132.zip` 解压到根目录。已有配置的卡按下方迁移说明处理。按[脚本安装步骤](docs/2-该插件如何安装.md#用脚本安装)，用 `card_boot.py` 设置卡启动标记，然后安全弹出卡。
+2. 新卡将 `R52_V7_4_3_FW132.zip` 解压到根目录。已有配置的卡按下方迁移说明处理。按[脚本安装步骤](docs/2-该插件如何安装.md#用脚本安装)，用 `card_boot.py` 设置卡启动标记，然后安全弹出卡。
 3. 让相机无卡开机，通过 USB 连接电脑。用 `probe.py` 查询机身启动设置，按需用 `bootdisk.py` 开启 **BOOT**。
 
 ### 2. 从 Release 下载安装助手和现成卡包
 
-在 [V7.4.2 发布页](https://github.com/UUhiteCat/R52-Setsuna/releases/tag/V7.4.2) 可以直接下载以下文件。
+在 [V7.4.3 发布页](https://github.com/UUhiteCat/R52-Setsuna/releases/tag/V7.4.3) 可以直接下载以下文件。
 
 | 下载 | 用途 |
 |---|---|
-| [Windows 安装助手](https://github.com/UUhiteCat/R52-Setsuna/releases/download/V7.4.2/CrazyLantern-R52-V7.4.2-Win64.exe) | 适用于 Windows 10 / 11 64 位，已内置完整卡包。只用助手安装时，下载这一个文件即可。 |
-| [V7.4.2 完整卡包](https://github.com/UUhiteCat/R52-Setsuna/releases/download/V7.4.2/R52_V7_4_2_FW132.zip) | 供手动写卡使用，解压后把里面的文件和文件夹放到卡根目录。 |
+| [Windows 安装助手](https://github.com/UUhiteCat/R52-Setsuna/releases/download/V7.4.3/CrazyLantern-R52-V7.4.3-Win64.exe) | 适用于 Windows 10 / 11 64 位，已内置完整卡包。只用助手安装时，下载这一个文件即可。 |
+| [V7.4.3 完整卡包](https://github.com/UUhiteCat/R52-Setsuna/releases/download/V7.4.3/R52_V7_4_3_FW132.zip) | 供手动写卡使用，解压后把里面的文件和文件夹放到卡根目录。 |
+| [SHA-256 校验清单](https://github.com/UUhiteCat/R52-Setsuna/releases/download/V7.4.3/SHA256SUMS.txt) | 核对安装助手和完整卡包的文件摘要。 |
 
 1. 将卡插入读卡器，打开助手，点击「我知道了，继续」进入「存储卡」。按提示以管理员身份继续。
 2. 刷新列表，选择并检查目标卡。依次点击「写入完整卡包」和「设置卡标记」，然后安全弹出卡。机身已开启 BOOT 时，制卡到这里就完成了。
@@ -50,7 +34,7 @@ CrazyLantern 是一款免费的存储卡插件，适用于 **Canon EOS R5 Mark I
 
 ## 启动卡目录
 
-已有 V7.4.1、V7.4.0、V7.3.1、CFG1 或 CFG2 启动卡时，保留 `CFG/`、卡标记和机身 BOOT，替换根目录两份 BIN。要使用内置音效，将卡包 `CFG/SOUND/` 中需要的 WAV 复制到启动卡同名目录，保留自己的文件和选择记录。安装助手会优先保留已有 WAV，按剩余名额补充内置音效。
+如果已有使用 CFG 目录的启动卡，保留 `CFG/`、卡标记和机身 BOOT，替换根目录两份 BIN。要使用内置音效，将卡包 `CFG/SOUND/` 中需要的 WAV 复制到启动卡同名目录，保留自己的文件和选择记录。安装助手会优先保留已有 WAV，按剩余名额补充内置音效。
 
 插件在卡根目录只占用 `AUTOEXEC.BIN`、`S1_AUTOEXEC.BIN` 和 `CFG/` 文件夹。配置在 `CFG/R52SW0.CFG` 和 `CFG/R52SW1.CFG`，照片 LUT、DGO 标定和快门音分别在 `CFG/PHOTO_LUT/`、`CFG/DGO_CFG/`、`CFG/SOUND/`。双卡时整套放在启动卡上。[目录全图和迁移方法](docs/2-该插件如何安装.md#一放入-bin-和配套-cfg)
 

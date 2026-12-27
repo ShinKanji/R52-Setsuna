@@ -7,15 +7,22 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$manifest = Join-Path $root 'release\V7.4.2.json'
+$manifest = Join-Path $root 'release\V7.4.3.json'
 $release = Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json
-if ($release.version -cne 'V7.4.2' -or $release.runtime -cne 'V7.4.2-Slim') {
+if ($release.version -cne 'V7.4.3' -or $release.runtime -cne 'V7.4.3-Slim' -or
+    $release.firmware -cne '1.3.2' -or $release.package -cne 'R52_V7_4_3_FW132.zip') {
     throw 'Release identity mismatch.'
 }
-if (-not $Installer) { $Installer = Join-Path $root 'dist\Windows-R52\CrazyLantern-R52-V7.4.2-Win64.exe' }
-if (-not $Package) { $Package = Join-Path $root ('dist\V7.4.2\' + $release.package) }
+if (-not $Installer) { $Installer = Join-Path $root 'dist\Windows-R52\CrazyLantern-R52-V7.4.3-Win64.exe' }
+if (-not $Package) { $Package = Join-Path $root ('dist\V7.4.3\' + $release.package) }
 $exe = (Resolve-Path -LiteralPath $Installer).Path
-$assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
+$binary = [IO.File]::ReadAllBytes($exe)
+$pe = [BitConverter]::ToInt32($binary, 0x3C)
+if ([BitConverter]::ToUInt32($binary, $pe) -ne 0x4550 -or
+    [BitConverter]::ToUInt16($binary, $pe + 4) -ne 0x8664) {
+    throw 'Expected an x64 Windows executable.'
+}
+$assembly = [Reflection.Assembly]::Load($binary)
 $version = $release.version.Substring(1) + '.0'
 if ($assembly.GetName().Version.ToString() -ne $version -or
     [Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion -ne $version) {
@@ -32,7 +39,20 @@ function Get-InstallerStreamDigest([IO.Stream]$Stream) {
     }
 }
 
-$uiFiles = @{ layout = 'Main.xaml'; english = 'English.json' }
+$uiFiles = @{
+    layout = 'Main.xaml'
+    english = 'English.json'
+    plan_zh = '../../docs/dgo/DGO-64-Checklist.png'
+    plan_en = '../../docs/dgo/DGO-64-Checklist-en.png'
+    portrait = 'assets/portrait.png'
+    winter = 'assets/T0000.png'
+    answer = 'assets/Answer-Chamber-v2.mp3'
+}
+foreach ($name in 'runtime','calibration','license','selection') {
+    $resource = $assembly.GetManifestResourceStream($name)
+    if (-not $resource -or $resource.Length -le 0) { throw "Missing resource: $name" }
+    $resource.Dispose()
+}
 foreach ($name in $uiFiles.Keys) {
     $path = Join-Path $PSScriptRoot $uiFiles[$name]
     if ((Get-InstallerStreamDigest $assembly.GetManifestResourceStream($name)) -ne (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash) {
@@ -64,7 +84,10 @@ try {
         $cardHash -ne (Get-FileHash -LiteralPath $Package -Algorithm SHA256).Hash) {
         throw 'Embedded card ZIP differs from the release package.'
     }
-    foreach ($name in 'tools/installer/card_files.py','tools/installer/engine.py') {
+    foreach ($name in 'tools/installer/card_files.py','tools/installer/engine.py',
+             'tools/installer/card.py','tools/installer/device_version.py','tools/windows_volume.py',
+             'tools/card_boot.py','tools/resolve_crm.py','tools/camera/usb/r5m2_service_check.py',
+             'tools/camera/usb/wpd_probe.py','tools/camera/usb/wpd_factory.py') {
         if ((Get-InstallerStreamDigest $zip.GetEntry($name).Open()) -ne (Get-FileHash -LiteralPath (Join-Path $root $name) -Algorithm SHA256).Hash) {
             throw "Embedded installer component differs from source: $name"
         }

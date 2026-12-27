@@ -1,0 +1,27 @@
+/* FW132. Word offsets and replacement instructions for the statistics RAM copy. */
+#define AWB_PIN 0xb169072bu
+static const struct {unsigned index,word;} edits[] __attribute__((section(".edits")))={
+    {512,0x58000050u},
+    {513,0xd61f0200u},
+    {514,0x3ccb90u},
+    {515,0x0u},
+    {546,0xf9400382u},
+    {552,0xf940ff60u},
+    {555,0xa9400f82u},
+    {564,0xf9400384u},
+    {565,0xf9400785u},
+    {570,0xf9400382u},
+    {571,0xf9400783u},
+    {577,0xf9400384u},
+    {579,0xf9400785u},
+    {585,0xf9400382u},
+    {587,0xf9400783u},
+    {592,0xf9400382u},
+    {593,0xf9400783u},
+    {598,0xf9400382u},
+    {599,0xf9400783u},
+    {604,0xf9400382u},
+    {605,0xf9400783u},
+    {610,0xa9400f82u},
+    {611,0x910cf27cu},
+};

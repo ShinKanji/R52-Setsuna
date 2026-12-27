@@ -54,7 +54,7 @@ class AssistantTextTests(unittest.TestCase):
             self.assertIn(name, menu)
         for name in ("Simplified Chinese", "Traditional Chinese", "English"):
             self.assertIn(name, self.en[menu])
-        fixes = labels[labels.index("本版修复") + 1]
+        fixes = labels[labels.index("短片显示修复") + 1]
         self.assertIn("OG Binned", fixes)
         self.assertIn("取景器", fixes)
         self.assertIn("viewfinder", self.en[fixes])
@@ -67,6 +67,8 @@ class AssistantTextTests(unittest.TestCase):
         description = labels[labels.index("DGO RAW 显影") + 1]
         self.assertIn("普通无损 RAW", description)
         self.assertIn("standard lossless RAW", self.en[description])
+        self.assertIn("自动白平衡", description)
+        self.assertIn("auto white balance", self.en[description])
         for text in (description, self.en[description]):
             for phrase in ("SDR", "C-RAW", "C-RAW + JPEG", "CR3", "Adobe", "Camera Standard", "DPP", "0"):
                 self.assertIn(phrase, text)
@@ -74,10 +76,10 @@ class AssistantTextTests(unittest.TestCase):
             self.assertIn(description, (HERE / name).read_text("utf8"))
 
     def test_release_identity(self):
-        manifest = json.loads((ROOT / "release/V7.4.2.json").read_bytes())
+        manifest = json.loads((ROOT / "release/V7.4.3.json").read_bytes())
         version = manifest["version"]
         self.assertEqual(manifest["runtime"], version + "-Slim")
-        self.assertEqual(version, "V7.4.2")
+        self.assertEqual(version, "V7.4.3")
         identity = ET.parse(HERE / "app.manifest").find(".//{*}assemblyIdentity")
         self.assertEqual(identity.get("version"), version[1:] + ".0")
         for key in ("AssemblyVersion", "AssemblyFileVersion"):
@@ -85,7 +87,7 @@ class AssistantTextTests(unittest.TestCase):
         for name in ("App.cs", "Main.xaml", "English.json", "使用说明.txt"):
             text = (HERE / name).read_text("utf8")
             self.assertIn(version, text)
-            self.assertNotRegex(text, r"V7[.]3[.]\d|V7[.]4[.]0")
+            self.assertNotRegex(text, r"V7[.]3[.]\d|V7[.]4[.][012]\b")
 
     def test_camera_software_reminder(self):
         page = self.layout.find(".//*[@Name='Cam']")
